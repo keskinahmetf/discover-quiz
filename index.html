@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Test your Discover SAP knowledge — 13 questions across 5 categories.">
+<title>Discover SAP Quiz</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --blue:     #0070F2;
+  --blue-dk:  #003B7A;
+  --blue-bg:  #EBF4FF;
+  --green:    #107E3E;
+  --green-bg: #E8F5E9;
+  --gold-bg:  #FFF8E1;
+  --dark:     #1B1B1F;
+  --mid:      #556B82;
+  --border:   #D1D9E6;
+  --bg:       #F4F6FA;
+  --white:    #FFFFFF;
+  --correct:  #107E3E;
+  --wrong:    #BB0000;
+  --bar:      52px;
+}
+
+html, body {
+  height: 100%; overflow: hidden;
+  font-family: '72', Arial, Helvetica, sans-serif;
+  color: var(--dark);
+}
+
+/* ══════════════════════════
+   SINGLE TOP BAR
+══════════════════════════ */
+.topbar {
+  height: var(--bar);
+  background: var(--blue);
+  display: flex; align-items: center;
+  padding: 0 20px; gap: 14px;
+  position: relative; z-index: 100;
+  box-shadow: 0 2px 10px rgba(0,112,242,.3);
+  flex-shrink: 0;
+}
+.sap-badge {
+  background: #fff; color: var(--blue);
+  font-size: 13px; font-weight: 900; letter-spacing: -.5px;
+  padding: 3px 9px; border-radius: 4px; flex-shrink: 0;
+}
+.bar-title {
+  color: #fff; font-size: 15px; font-weight: 700; flex-shrink: 0;
+}
+.bar-sep { width: 1px; height: 20px; background: rgba(255,255,255,.3); flex-shrink: 0; }
+.bar-tabs { display: flex; gap: 3px; }
+.bar-tab {
+  background: rgba(255,255,255,.12); color: rgba(255,255,255,.8);
+  border: none; padding: 6px 16px; border-radius: 20px;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: all .15s; white-space: nowrap;
+}
+.bar-tab:hover  { background: rgba(255,255,255,.22); color: #fff; }
+.bar-tab.active { background: #fff; color: var(--blue); }
+.bar-spacer { flex: 1; }
+.bar-game-stats { display: none; align-items: center; gap: 8px; }
+.bar-game-stats.visible { display: flex; }
+.stat-pill {
+  padding: 5px 14px; border-radius: 20px;
+  font-size: 13px; font-weight: 700; white-space: nowrap;
+}
+.pill-progress { background: rgba(255,255,255,.15); color: #fff; }
+.pill-timer    { background: rgba(0,0,0,.2); color: #fff; min-width: 76px; text-align: center; }
+.pill-score    { background: rgba(0,0,0,.2); color: #fff; min-width: 88px; text-align: center; }
+
+/* ══════════════════════════
+   SHELL + VIEWS
+══════════════════════════ */
+.shell { height: calc(100vh - var(--bar)); display: flex; flex-direction: column; }
+
+.view { display: none; flex: 1; overflow: hidden; }
+.view.active { display: flex; flex-direction: column; }
+
+/* Overview + Leaderboard need scroll */
+#view-overview, #view-leaderboard { overflow-y: auto; }
+
+/* ══════════════════════════
+   QUIZ VIEW  (sub-screens)
+══════════════════════════ */
+#view-quiz { position: relative; }
+
+.quiz-screen {
+  position: absolute; inset: 0;
+  display: none;
+}
+
+/* ── START ── */
+#start-screen {
+  flex-direction: row;
+  background: linear-gradient(140deg, var(--blue-dk) 0%, var(--blue) 100%);
+}
+#start-screen .s-left {
+  flex: 1; display: flex; flex-direction: column;
+  justify-content: center; align-items: center; text-align: center;
+  padding: clamp(48px,6vw,100px) clamp(40px,5vw,80px);
+  border-right: 1px solid rgba(255,255,255,.15);
+}
+#start-screen .s-left h2 {
+  font-size: clamp(56px,7.5vw,104px); font-weight: 900; color: #fff;
+  letter-spacing: -.5px; line-height: 1.05; margin-bottom: 20px;
+}
+#start-screen .s-left p {
+  font-size: clamp(18px,2vw,26px); color: rgba(255,255,255,.8); line-height: 1.6; max-width: 560px;
+}
+#start-screen .s-right {
+  width: clamp(380px,38vw,540px); display: flex; flex-direction: column;
+  justify-content: center; padding: clamp(40px,5vw,80px) clamp(40px,5vw,72px); gap: 16px;
+}
+.s-right-label {
+  font-size: clamp(12px,1.1vw,14px); font-weight: 800; letter-spacing: 1.2px;
+  color: rgba(255,255,255,.55); text-transform: uppercase; margin-bottom: 4px;
+}
+.cat-row {
+  display: flex; align-items: center; gap: 14px;
+  background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2);
+  border-radius: 10px; padding: clamp(14px,1.6vw,20px) clamp(16px,2vw,26px); color: #fff;
+  font-size: clamp(15px,1.7vw,20px); font-weight: 600;
+}
+.cat-row-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.cat-row-count {
+  margin-left: auto; font-size: clamp(13px,1.3vw,16px); font-weight: 800;
+  background: rgba(255,255,255,.2); padding: 3px 11px; border-radius: 12px;
+}
+.start-cta {
+  margin-top: 8px;
+  background: #fff; color: var(--blue);
+  border: none; padding: clamp(16px,2vw,22px); font-size: clamp(17px,1.9vw,22px); font-weight: 700;
+  border-radius: 10px; cursor: pointer; width: 100%;
+  box-shadow: 0 4px 20px rgba(0,0,0,.18);
+  transition: transform .15s, box-shadow .15s;
+}
+.start-cta:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(0,0,0,.22); }
+
+/* ── USERNAME ── */
+#username-screen {
+  align-items: center; justify-content: center;
+  background: linear-gradient(140deg, var(--blue-dk) 0%, var(--blue) 100%);
+}
+.username-card {
+  background: transparent;
+  text-align: center;
+  width: clamp(400px, 50vw, 680px);
+  padding: 0;
+}
+.username-card h2 {
+  font-size: clamp(44px, 6vw, 80px); font-weight: 900;
+  color: #fff; margin-bottom: 14px; letter-spacing: -.5px;
+}
+.username-card p  {
+  font-size: clamp(17px, 2vw, 24px); color: rgba(255,255,255,.75);
+  margin-bottom: clamp(32px, 4vw, 52px); line-height: 1.5;
+}
+#name-input {
+  width: 100%; padding: clamp(16px,2vw,22px) clamp(18px,2.2vw,28px);
+  font-size: clamp(18px,2.2vw,26px);
+  border: 2px solid rgba(255,255,255,.4);
+  border-radius: 10px; outline: none;
+  margin-bottom: clamp(14px,1.8vw,20px); font-family: inherit;
+  background: rgba(255,255,255,.15); color: #fff;
+  transition: border-color .15s, background .15s;
+}
+#name-input::placeholder { color: rgba(255,255,255,.5); }
+#name-input:focus { border-color: #fff; background: rgba(255,255,255,.22); }
+.go-btn {
+  width: 100%; background: #fff; color: var(--blue);
+  border: none; padding: clamp(16px,2vw,22px);
+  font-size: clamp(18px,2.2vw,26px); font-weight: 700;
+  border-radius: 10px; cursor: pointer; transition: background .15s, transform .15s;
+  box-shadow: 0 4px 20px rgba(0,0,0,.15);
+}
+.go-btn:hover { background: #EBF4FF; transform: translateY(-2px); }
+
+/* ── QUESTION SCREEN  (landscape split) ── */
+#question-screen {
+  flex-direction: row;
+}
+.q-left {
+  width: 44%;
+  background: var(--blue);
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: center; text-align: center;
+  padding: clamp(48px,6vw,80px) clamp(40px,5vw,72px);
+  padding-bottom: clamp(64px,8vw,100px);
+  position: relative; overflow: hidden;
+}
+.q-left::after {
+  content:''; position:absolute; right:-80px; top:-80px;
+  width:280px; height:280px; border-radius:50%;
+  background:rgba(255,255,255,.05); pointer-events:none;
+}
+.q-left::before {
+  content:''; position:absolute; left:-60px; bottom:-60px;
+  width:200px; height:200px; border-radius:50%;
+  background:rgba(0,0,0,.06); pointer-events:none;
+}
+.q-cat-badge {
+  display: inline-flex; align-items: center;
+  padding: 5px 16px; border-radius: 4px;
+  font-size: clamp(11px,1.1vw,14px); font-weight: 700; letter-spacing: .5px;
+  text-transform: uppercase;
+  background: rgba(255,255,255,.2); color: rgba(255,255,255,.9);
+  margin-bottom: 24px;
+}
+.q-text-main {
+  font-size: clamp(28px,3.8vw,56px); font-weight: 800; color: #fff;
+  line-height: 1.35; letter-spacing: -.3px;
+}
+.q-progress-area {
+  position: absolute; bottom: clamp(20px,2.5vw,36px);
+  left: clamp(40px,5vw,72px); right: clamp(40px,5vw,72px);
+}
+.q-prog-row {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 0;
+}
+.q-prog-label { font-size: 13px; color: rgba(255,255,255,.7); font-weight: 700; min-width: 48px; }
+.progress-bar  { flex: 1; height: 5px; background: rgba(255,255,255,.25); border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; background: rgba(255,255,255,.9); border-radius: 3px; transition: width .4s ease; }
+
+.q-right {
+  flex: 1;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  justify-content: center; padding: 40px 52px;
+  gap: 12px;
+}
+.ans-btn {
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 22px;
+  font-size: 15px; font-weight: 500;
+  text-align: left; cursor: pointer;
+  display: flex; align-items: center; gap: 16px;
+  line-height: 1.45;
+  transition: border-color .12s, background .12s, box-shadow .12s;
+  box-shadow: 0 1px 4px rgba(0,0,0,.05);
+  color: var(--dark);
+}
+.ans-btn:hover:not(:disabled) {
+  border-color: var(--blue); background: var(--blue-bg);
+  box-shadow: 0 2px 12px rgba(0,112,242,.12);
+}
+.ans-lbl {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 30px; height: 30px; border-radius: 6px;
+  background: var(--bg); color: var(--blue);
+  font-weight: 800; font-size: 13px; flex-shrink: 0;
+  transition: background .12s, color .12s;
+}
+.ans-btn.correct { border-color: var(--correct); background: var(--green-bg); animation: pop .3s ease; }
+.ans-btn.correct .ans-lbl { background: var(--correct); color: #fff; }
+.ans-btn.wrong   { border-color: var(--wrong); background: #FFEBEE; }
+.ans-btn.wrong   .ans-lbl { background: var(--wrong); color: #fff; }
+.ans-btn:disabled { cursor: default; }
+
+@keyframes pop { 0%{transform:scale(1)} 35%{transform:scale(1.02)} 100%{transform:scale(1)} }
+
+/* ── END SCREEN  (landscape split) ── */
+#end-screen {
+  flex-direction: row;
+}
+.end-left {
+  width: 38%;
+  background: var(--blue); color: #fff;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 52px 48px; text-align: center;
+  position: relative; overflow: hidden;
+}
+.end-left::after {
+  content:''; position:absolute; right:-60px; top:-60px;
+  width:220px; height:220px; border-radius:50%;
+  background:rgba(255,255,255,.05);
+}
+.end-player { font-size: 18px; font-weight: 600; opacity: .85; margin-bottom: 12px; }
+.end-score-wrap { display: flex; align-items: baseline; gap: 6px; margin-bottom: 8px; }
+.end-number  { font-size: 100px; font-weight: 900; line-height: 1; letter-spacing: -4px; }
+.end-of-lbl  { font-size: 26px; font-weight: 700; opacity: .55; align-self: flex-end; padding-bottom: 14px; }
+.end-time-disp { font-size: 15px; opacity: .75; font-weight: 600; }
+
+.end-right {
+  flex: 1; background: var(--bg);
+  display: flex; flex-direction: column;
+  justify-content: center; padding: 52px 60px; gap: 20px;
+}
+.end-hl  { font-size: 30px; font-weight: 800; }
+.end-sub { font-size: 16px; color: var(--mid); }
+.end-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+.lb-save-btn {
+  background: var(--dark); color: #fff; border: none;
+  padding: 13px 28px; font-size: 15px; font-weight: 700;
+  border-radius: 8px; cursor: pointer; transition: opacity .15s;
+}
+.lb-save-btn:hover { opacity: .85; }
+.replay-btn {
+  background: none; color: var(--blue); border: 1.5px solid var(--blue);
+  padding: 12px 28px; font-size: 15px; font-weight: 700;
+  border-radius: 8px; cursor: pointer; transition: background .15s;
+}
+.replay-btn:hover { background: var(--blue-bg); }
+
+/* ══════════════════════════
+   TOAST
+══════════════════════════ */
+.backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.22); z-index:98; backdrop-filter:blur(2px); }
+.backdrop.show { display:block; }
+.toast {
+  position:fixed; top:50%; left:50%;
+  transform:translate(-50%,-50%) scale(0);
+  background:#fff; border-radius:16px; padding:32px 52px;
+  text-align:center; box-shadow:0 8px 40px rgba(0,0,0,.15);
+  z-index:99; transition:transform .25s cubic-bezier(.34,1.56,.64,1);
+  min-width:180px;
+}
+.toast.show { transform:translate(-50%,-50%) scale(1); }
+.toast-icon { font-size:52px; display:block; margin-bottom:8px; }
+.toast-label { font-size:22px; font-weight:800; }
+.toast.t-correct .toast-label { color:var(--correct); }
+.toast.t-wrong   .toast-label { color:var(--wrong); }
+
+/* ══════════════════════════
+   BADGES  (for category)
+══════════════════════════ */
+.b-showroom  { background: #E0EEFF; color: #004B9E; }
+.b-inside    { background: #E0EEFF; color: #003B7A; }
+.b-runsap    { background: var(--green-bg); color: #0A5C2E; }
+.b-community { background: var(--gold-bg);  color: #805A00; }
+.b-general   { background: #F0EEFF; color: #5A2EA6; }
+
+/* ══════════════════════════
+   OVERVIEW VIEW
+══════════════════════════ */
+.ov-inner { max-width: 900px; margin: 0 auto; padding: 36px 28px; }
+.ov-header { margin-bottom: 24px; }
+.ov-header h2 { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+.ov-header p  { font-size: 14px; color: var(--mid); }
+
+.cat-filter-bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:28px; }
+.cfb-btn {
+  display:inline-flex; align-items:center; gap:7px;
+  padding:7px 14px; border:1.5px solid var(--border); border-radius:6px;
+  background:#fff; cursor:pointer; font-size:13px; font-weight:600; color:var(--mid);
+  transition:all .15s;
+}
+.cfb-btn:hover { border-color:var(--blue); color:var(--blue); background:var(--blue-bg); }
+.cfb-btn.active { color:#fff; border-color:transparent; }
+.cfb-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.cfb-count { font-size:11px; font-weight:800; padding:1px 7px; border-radius:10px; background:rgba(255,255,255,.25); }
+.cfb-btn:not(.active) .cfb-count { background:var(--bg); color:var(--mid); }
+
+.cat-block { margin-bottom:40px; }
+.cat-title-row {
+  display:flex; align-items:center; gap:10px;
+  margin-bottom:14px; padding-bottom:10px; border-bottom:2px solid;
+}
+.cat-dot-lg { width:10px; height:10px; border-radius:3px; flex-shrink:0; }
+.cat-title-row h3 { font-size:16px; font-weight:800; }
+.cat-pill { background:var(--bg); color:var(--mid); padding:2px 8px; border-radius:4px; font-size:11px; font-weight:700; }
+.cat-note { font-size:11px; color:#8A5E00; background:var(--gold-bg); padding:2px 8px; border-radius:4px; font-weight:600; }
+.q-card-ov {
+  background:#fff; border-radius:10px; padding:20px 22px;
+  margin-bottom:8px; box-shadow:0 1px 4px rgba(0,0,0,.06); border-left:4px solid;
+}
+.qc-top { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+.qc-num { font-size:11px; color:#AAB4C0; font-weight:700; letter-spacing:.5px; text-transform:uppercase; }
+.qc-text { font-size:15px; font-weight:700; margin-bottom:12px; line-height:1.45; }
+.ans-list { display:flex; flex-direction:column; gap:5px; }
+.ans-row { display:flex; align-items:flex-start; gap:10px; padding:8px 12px; border-radius:6px; font-size:13px; line-height:1.4; }
+.ans-row.ok  { background:var(--green-bg); color:#0A5C2E; font-weight:700; }
+.ans-row.nok { background:var(--bg); color:#AAB4C0; }
+.ans-ind { font-size:13px; min-width:16px; flex-shrink:0; }
+
+/* ══════════════════════════
+   LEADERBOARD VIEW
+══════════════════════════ */
+.lb-inner { max-width: 700px; margin: 0 auto; padding: 36px 28px; }
+/* ── LEADERBOARD RESULT BANNER ── */
+.lb-result-banner {
+  display:flex; align-items:center; gap:24px;
+  background:linear-gradient(135deg,var(--blue-dk),var(--blue));
+  color:#fff; border-radius:14px; padding:28px 36px;
+  margin-bottom:24px; box-shadow:0 4px 20px rgba(0,60,160,.2);
+}
+.lb-result-emoji { font-size:56px; line-height:1; flex-shrink:0; }
+.lb-result-info  { flex:1; }
+.lb-result-name  { font-size:22px; font-weight:800; margin-bottom:4px; }
+.lb-result-hl    { font-size:15px; opacity:.8; }
+.lb-result-stats { text-align:right; flex-shrink:0; }
+.lb-result-score { font-size:56px; font-weight:900; color:#FFD166; line-height:1; }
+.lb-result-total { font-size:24px; font-weight:700; opacity:.6; }
+.lb-result-meta  { font-size:14px; opacity:.75; margin-top:4px; }
+.lb-current td   { background:#EBF4FF !important; font-weight:700; }
+.lb-play-again {
+  background:none; border:1.5px solid var(--border); color:var(--blue);
+  padding:8px 20px; border-radius:7px; font-size:13px; font-weight:700;
+  cursor:pointer; transition:all .15s;
+}
+.lb-play-again:hover { background:var(--blue-bg); }
+.lb-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; gap:12px; }
+.lb-header h2 { font-size:22px; font-weight:800; }
+.lb-clear-btn {
+  background:none; border:1.5px solid var(--border); color:#AAB4C0;
+  padding:7px 16px; border-radius:6px; font-size:13px; font-weight:600; cursor:pointer; transition:all .15s;
+}
+.lb-clear-btn:hover { border-color:var(--wrong); color:var(--wrong); }
+.lb-table { width:100%; border-collapse:collapse; background:#fff; border-radius:12px; overflow:hidden; box-shadow:0 2px 14px rgba(0,0,0,.07); }
+.lb-table thead { background:var(--dark); }
+.lb-table th { padding:13px 18px; text-align:left; font-size:11px; font-weight:700; letter-spacing:.7px; text-transform:uppercase; color:rgba(255,255,255,.75); }
+.lb-table td { padding:14px 18px; font-size:14px; border-bottom:1px solid #F0F4FA; }
+.lb-table tr:last-child td { border-bottom:none; }
+.lb-table tr.top-1 td { background:#FFFDE7; font-weight:700; }
+.lb-table tr.top-2 td { background:#FAFAFA; font-weight:600; }
+.lb-table tr.top-3 td { background:#FFF8F0; font-weight:600; }
+.lb-table td:first-child { font-size:20px; width:52px; }
+.lb-empty { text-align:center; color:var(--mid); padding:60px 0; background:#fff; border-radius:12px; font-size:15px; }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="sap-badge">SAP</div>
+  <div class="bar-title">Discover SAP Quiz</div>
+  <div class="bar-sep"></div>
+  <div class="bar-tabs">
+    <button class="bar-tab active" id="tab-quiz"     onclick="switchTab('quiz',this)">🎮 Quiz</button>
+    <button class="bar-tab"        id="tab-overview" onclick="switchTab('overview',this)">📋 All Questions</button>
+    <button class="bar-tab"        id="tab-lb"       onclick="switchTab('leaderboard',this)">🏆 Leaderboard</button>
+  </div>
+  <div class="bar-spacer"></div>
+  <div class="bar-game-stats" id="game-stats">
+    <span class="stat-pill pill-progress" id="prog-pill">1 / 13</span>
+    <span class="stat-pill pill-timer"    id="timer-pill">⏱ 0:00</span>
+    <span class="stat-pill pill-score"    id="score-pill">Score: 0</span>
+  </div>
+</div>
+
+<div class="shell">
+
+  <!-- ══ QUIZ VIEW ══ -->
+  <div id="view-quiz" class="view active">
+
+    <!-- Start -->
+    <div id="start-screen" class="quiz-screen" style="display:flex">
+      <div class="s-left">
+        <h2>Ready to Play?</h2>
+        <p>Test your Discover SAP knowledge — 13 questions across 5 categories.</p>
+      </div>
+      <div class="s-right">
+        <div class="s-right-label">5 Categories</div>
+        <div class="cat-row"><div class="cat-row-dot" style="background:#fff"></div>Discovery Showroom<span class="cat-row-count">4</span></div>
+        <div class="cat-row"><div class="cat-row-dot" style="background:#fff"></div>Inside SAP YouTube Series<span class="cat-row-count">3</span></div>
+        <div class="cat-row"><div class="cat-row-dot" style="background:#fff"></div>SAP runs SAP<span class="cat-row-count">2</span></div>
+        <div class="cat-row"><div class="cat-row-dot" style="background:#fff"></div>SAP runs SAP Community<span class="cat-row-count">3</span></div>
+        <div class="cat-row"><div class="cat-row-dot" style="background:#fff"></div>General / Joule<span class="cat-row-count">1</span></div>
+        <button class="start-cta" onclick="showUsernameScreen()">Start Quiz →</button>
+      </div>
+    </div>
+
+    <!-- Username -->
+    <div id="username-screen" class="quiz-screen">
+      <div class="username-card">
+        <h2>What's your name?</h2>
+        <p>Your score and time will be saved to the leaderboard.</p>
+        <input type="text" id="name-input" placeholder="Enter your name…" maxlength="30"
+               onkeydown="if(event.key==='Enter')beginQuiz()">
+        <button class="go-btn" onclick="beginQuiz()">Let's Go →</button>
+      </div>
+    </div>
+
+    <!-- Question -->
+    <div id="question-screen" class="quiz-screen">
+      <div class="q-left">
+        <span class="q-cat-badge" id="cat-badge"></span>
+        <div class="q-text-main" id="q-text"></div>
+        <div class="q-progress-area">
+          <div class="q-prog-row">
+            <span class="q-prog-label" id="prog-label">1/13</span>
+            <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="q-right" id="answers-grid"></div>
+    </div>
+
+    <!-- End -->
+    <div id="end-screen" class="quiz-screen">
+      <div class="end-left">
+        <div class="end-player">Well done, <strong id="end-name">Player</strong>!</div>
+        <div class="end-score-wrap">
+          <div class="end-number" id="end-num">0</div>
+          <div class="end-of-lbl" id="end-of-lbl">/13</div>
+        </div>
+        <div class="end-time-disp" id="end-time">⏱ 0:00</div>
+      </div>
+      <div class="end-right">
+        <div class="end-hl"  id="end-hl"></div>
+        <div class="end-sub" id="end-sub"></div>
+        <div class="end-btns">
+          <button class="lb-save-btn" onclick="saveAndViewLeaderboard()">🏆 Save &amp; Leaderboard</button>
+          <button class="replay-btn"  onclick="resetQuiz()">↩ Play Again</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ OVERVIEW VIEW ══ -->
+  <div id="view-overview" class="view">
+    <div class="ov-inner">
+      <div class="ov-header">
+        <h2>All Questions</h2>
+        <p>✅ = correct answer · ✗ = wrong answer</p>
+      </div>
+      <div id="cat-filter-bar" class="cat-filter-bar"></div>
+      <div id="overview-body"></div>
+    </div>
+  </div>
+
+  <!-- ══ LEADERBOARD VIEW ══ -->
+  <div id="view-leaderboard" class="view">
+    <div class="lb-inner">
+      <div class="lb-header">
+        <h2>🏆 Leaderboard</h2>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <button class="lb-play-again" onclick="resetQuiz()">↩ Play Again</button>
+          <button class="lb-clear-btn" onclick="clearLeaderboard()">Clear All</button>
+        </div>
+      </div>
+      <div id="lb-body"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Toast -->
+<div class="backdrop" id="backdrop"></div>
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toast-icon"></span>
+  <div class="toast-label" id="toast-label"></div>
+</div>
+
+<script>
+/* ═══════════════════════════════════
+   QUESTION DATA
+═══════════════════════════════════ */
+const QS = [
+  { id:1,  cat:"Discovery Showroom",        catKey:"showroom",  q:"What does the Discovery Showroom describe itself as?", a:["A sales demo center for SAP customers","A go-to experience to explore how SAP runs SAP","A certification lab for SAP consultants","A product testing environment for developers"], c:1 },
+  { id:2,  cat:"Discovery Showroom",        catKey:"showroom",  q:"What is the primary audience of the Discovery Showroom?", a:["Internal colleagues","External SAP customers and partners only","University students and graduates","SAP's board and executive team"], c:0 },
+  { id:3,  cat:"Discovery Showroom",        catKey:"showroom",  q:"The Discovery Showroom is best described as what kind of experience?", a:["A purely digital self-service platform","A physical, digital, and virtual multimedia experience","A mobile-first app-based learning journey","An external customer demo environment"], c:1 },
+  { id:5,  cat:"Discovery Showroom",        catKey:"showroom",  q:"What is the name of the program that trains CPIT colleagues to become tour guides for the Discovery Showroom?", a:["SAP Storytelling Academy","CPIT Ambassador Program","Inside SAP Guide Program","League of Storytellers"], c:3 },
+  { id:6,  cat:"General / Joule",           catKey:"general",   q:"In which year was Joule first publicly announced?", a:["2023","2021","2022","2024"], c:0 },
+
+  { id:8,  cat:"Inside SAP YouTube Series", catKey:"inside",    q:"How many episodes does the Inside SAP 2026 season have?", a:["5","7","10","12"], c:2 },
+  { id:9,  cat:"Inside SAP YouTube Series", catKey:"inside",    q:'The "Inside SAP" YouTube series is jointly organized by SAP IT and which other unit?', a:["SAP Learning & Development","SAP Partner Ecosystem","SAP Marketing","SAP Global User Groups"], c:3 },
+  { id:20, cat:"Inside SAP YouTube Series", catKey:"inside",    q:"What is the main purpose of the Inside SAP YouTube series?", a:["To pull back the curtain on how SAP uses its own technology","To share product roadmaps and sales pitches","To connect SAP customers and discuss software features","To train SAP employees in vibe coding"], c:0 },
+  { id:10, cat:"SAP runs SAP",              catKey:"runsap",    q:"How many sessions did the SAP runs SAP track bring to SAP Sapphire 2026?", a:["20+","35+","50+","75+"], c:2 },
+  { id:11, cat:"SAP runs SAP",              catKey:"runsap",    q:"How many hours of content did SAP runs SAP deliver at Sapphire 2026?", a:["8","13","11","15"], c:1 },
+  { id:16, cat:"SAP runs SAP Community",    catKey:"community", q:"What is Everyone Social?", a:["SAP's internal social media monitoring tool","An employee advocacy platform to share preapproved SAP content on personal social media","A LinkedIn community group for SAP customers","An internal networking platform for CPIT colleagues"], c:1 },
+  { id:18, cat:"SAP runs SAP Community",    catKey:"community", q:"How many community events did the SAP runs SAP Community host in 2026?", a:["12","14","24","18"], c:3 },
+  { id:19, cat:"SAP runs SAP Community",    catKey:"community", q:"What was the last SAP runs SAP Community networking event?", a:["Summer Connect","Ice cream fun","Christmas bakery","Pumpkin Connect"], c:3 },
+];
+
+/* ═══════════════════════════════════
+   CONFIG
+═══════════════════════════════════ */
+const CAT_COLOR = { showroom:'#0070F2', inside:'#0A6ED1', runsap:'#107E3E', community:'#C87000', general:'#7C3AED' };
+const CAT_BADGE = { showroom:'b-showroom', inside:'b-inside', runsap:'b-runsap', community:'b-community', general:'b-general' };
+const LABELS = ['A','B','C','D'];
+const CATS = [
+  { key:'showroom',  label:'Discovery Showroom'           },
+  { key:'inside',    label:'Inside SAP YouTube Series'    },
+  { key:'runsap',    label:'SAP runs SAP'                },
+  { key:'community', label:'SAP runs SAP Community'      },
+  { key:'general',   label:'General / Joule'             },
+];
+
+/* ═══════════════════════════════════
+   STATE
+═══════════════════════════════════ */
+let cur=0, score=0, answered=false;
+let currentUser='', timerInterval=null, elapsedSeconds=0;
+let lastResult=null;
+
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function formatTime(s){ return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; }
+
+/* ═══════════════════════════════════
+   TAB SWITCHING
+═══════════════════════════════════ */
+function switchTab(tab, btn) {
+  document.querySelectorAll('.bar-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+tab).classList.add('active');
+  if (btn) btn.classList.add('active');
+  document.getElementById('game-stats').classList.toggle('visible', tab==='quiz' && document.getElementById('question-screen').style.display==='flex');
+  if (tab==='overview')    buildOverview();
+  if (tab==='leaderboard') buildLeaderboard();
+}
+
+/* ═══════════════════════════════════
+   SCREEN HELPERS
+═══════════════════════════════════ */
+function showOnly(id, displayType='flex') {
+  ['start-screen','username-screen','question-screen','end-screen']
+    .forEach(s => document.getElementById(s).style.display = s===id ? displayType : 'none');
+  document.getElementById('game-stats').classList.toggle('visible', id==='question-screen');
+}
+
+/* ═══════════════════════════════════
+   QUIZ FLOW
+═══════════════════════════════════ */
+function showUsernameScreen() { showOnly('username-screen'); }
+
+function beginQuiz() {
+  const inp = document.getElementById('name-input');
+  const name = inp.value.trim();
+  if (!name){ inp.style.borderColor='#BB0000'; inp.focus(); return; }
+  inp.style.borderColor='';
+  currentUser=name; cur=0; score=0; elapsedSeconds=0;
+  showOnly('question-screen');
+  clearInterval(timerInterval);
+  const t0=Date.now();
+  timerInterval=setInterval(()=>{
+    elapsedSeconds=Math.floor((Date.now()-t0)/1000);
+    document.getElementById('timer-pill').textContent='⏱ '+formatTime(elapsedSeconds);
+  },500);
+  showQ();
+}
+
+function showQ() {
+  const q=QS[cur]; answered=false;
+  const pct=(cur/QS.length)*100;
+  document.getElementById('prog-label').textContent=`${cur+1} / ${QS.length}`;
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('prog-pill').textContent=`${cur+1} / ${QS.length}`;
+  document.getElementById('score-pill').textContent=`Score: ${score}`;
+
+  const cb=document.getElementById('cat-badge');
+  cb.textContent=q.cat; cb.className='q-cat-badge badge '+CAT_BADGE[q.catKey];
+  document.getElementById('q-text').textContent=q.q;
+
+  const grid=document.getElementById('answers-grid');
+  grid.innerHTML='';
+  q.a.forEach((txt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='ans-btn';
+    btn.innerHTML=`<span class="ans-lbl">${LABELS[i]}</span><span>${txt}</span>`;
+    btn.onclick=()=>pick(i);
+    grid.appendChild(btn);
+  });
+}
+
+function pick(i) {
+  if(answered) return; answered=true;
+  const q=QS[cur];
+  const btns=document.querySelectorAll('.ans-btn');
+  const correct=i===q.c;
+  btns.forEach((b,idx)=>{
+    b.disabled=true;
+    if(idx===q.c) b.classList.add('correct');
+    else if(idx===i) b.classList.add('wrong');
+  });
+  if(correct) score++;
+  const toast=document.getElementById('toast');
+  const backdrop=document.getElementById('backdrop');
+  document.getElementById('toast-icon').textContent=correct?'✅':'❌';
+  document.getElementById('toast-label').textContent=correct?'Correct!':'Wrong!';
+  toast.className='toast '+(correct?'t-correct':'t-wrong');
+  backdrop.classList.add('show');
+  setTimeout(()=>toast.classList.add('show'),10);
+  setTimeout(()=>{
+    toast.classList.remove('show');
+    backdrop.classList.remove('show');
+    cur++;
+    if(cur>=QS.length) endQuiz();
+    else showQ();
+  },1600);
+}
+
+function endQuiz() {
+  clearInterval(timerInterval);
+  const pct=score/QS.length;
+  let emoji,hl;
+  if(pct===1)       {emoji='🏆'; hl='Perfect Score!';}
+  else if(pct>=.75) {emoji='⭐'; hl='Great Job!';}
+  else if(pct>=.5)  {emoji='👍'; hl='Good Effort!';}
+  else              {emoji='💪'; hl='Keep Going!';}
+
+  // Auto-save to leaderboard
+  const board=JSON.parse(localStorage.getItem('srs_quiz_lb')||'[]');
+  board.push({name:currentUser,score,total:QS.length,time:elapsedSeconds,date:new Date().toLocaleDateString('de-DE')});
+  board.sort((a,b)=>b.score-a.score||a.time-b.time);
+  localStorage.setItem('srs_quiz_lb',JSON.stringify(board));
+  const rank=board.findIndex(e=>e.name===currentUser&&e.score===score&&e.time===elapsedSeconds)+1;
+  lastResult={name:currentUser,score,total:QS.length,time:elapsedSeconds,emoji,hl,rank};
+
+  // Jump straight to leaderboard
+  document.querySelectorAll('.bar-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  const lbBtn=document.querySelector('.bar-tab[onclick*="leaderboard"]');
+  if(lbBtn) lbBtn.classList.add('active');
+  document.getElementById('view-leaderboard').classList.add('active');
+  document.getElementById('game-stats').classList.remove('visible');
+  buildLeaderboard();
+}
+
+function resetQuiz() {
+  clearInterval(timerInterval);
+  lastResult=null;
+  document.getElementById('name-input').value='';
+  showOnly('start-screen');
+}
+
+/* ═══════════════════════════════════
+   LEADERBOARD
+═══════════════════════════════════ */
+function saveAndViewLeaderboard() {
+  const board=JSON.parse(localStorage.getItem('srs_quiz_lb')||'[]');
+  board.push({name:currentUser,score,total:QS.length,time:elapsedSeconds,date:new Date().toLocaleDateString('de-DE')});
+  board.sort((a,b)=>b.score-a.score||a.time-b.time);
+  localStorage.setItem('srs_quiz_lb',JSON.stringify(board));
+  switchTab('leaderboard',document.getElementById('tab-lb'));
+}
+
+function buildLeaderboard() {
+  const board=JSON.parse(localStorage.getItem('srs_quiz_lb')||'[]');
+  const body=document.getElementById('lb-body');
+  let h='';
+
+  // Result banner after finishing a game
+  if(lastResult) {
+    h+=`<div class="lb-result-banner">
+      <div class="lb-result-emoji">${lastResult.emoji}</div>
+      <div class="lb-result-info">
+        <div class="lb-result-name">${esc(lastResult.name)}</div>
+        <div class="lb-result-hl">${lastResult.hl}</div>
+      </div>
+      <div class="lb-result-stats">
+        <div class="lb-result-score">${lastResult.score}<span class="lb-result-total">/${lastResult.total}</span></div>
+        <div class="lb-result-meta">⏱ ${formatTime(lastResult.time)} &nbsp;·&nbsp; Rank #${lastResult.rank}</div>
+      </div>
+    </div>`;
+  }
+
+  if(!board.length){body.innerHTML=h+'<div class="lb-empty">No entries yet — play the quiz first! 🎮</div>';return;}
+  const medals=['🥇','🥈','🥉'];
+  h+=`<table class="lb-table"><thead><tr><th>Rank</th><th>Name</th><th>Score</th><th>Time</th><th>Date</th></tr></thead><tbody>`;
+  board.forEach((e,i)=>{
+    const isCurrent=lastResult&&e.name===lastResult.name&&e.score===lastResult.score&&e.time===lastResult.time;
+    h+=`<tr class="${i<3?'top-'+(i+1):''} ${isCurrent?'lb-current':''}"><td>${medals[i]||i+1}</td><td>${isCurrent?'<strong>'+esc(e.name)+'</strong>':esc(e.name)}</td><td>${e.score}/${e.total}</td><td>${formatTime(e.time)}</td><td>${e.date}</td></tr>`;
+  });
+  h+='</tbody></table>'; body.innerHTML=h;
+}
+
+function clearLeaderboard() {
+  if(!confirm('Clear all leaderboard entries?')) return;
+  localStorage.removeItem('srs_quiz_lb'); buildLeaderboard();
+}
+
+/* ═══════════════════════════════════
+   OVERVIEW
+═══════════════════════════════════ */
+function buildOverview() {
+  const bar=document.getElementById('cat-filter-bar');
+  const active=CATS.filter(c=>QS.some(q=>q.catKey===c.key));
+  let bh=`<button class="cfb-btn active" style="background:#1B1B1F;border-color:#1B1B1F" onclick="filterCat('all',this)"><span>All</span><span class="cfb-count">${QS.length}</span></button>`;
+  active.forEach(cat=>{
+    const n=QS.filter(q=>q.catKey===cat.key).length, col=CAT_COLOR[cat.key];
+    bh+=`<button class="cfb-btn" data-col="${col}" onclick="filterCat('${cat.key}',this)"><span class="cfb-dot" style="background:${col}"></span><span>${cat.label}</span><span class="cfb-count">${n}</span></button>`;
+  });
+  bar.innerHTML=bh;
+
+  const body=document.getElementById('overview-body');
+  let html='';
+  CATS.forEach(cat=>{
+    const qs=QS.filter(q=>q.catKey===cat.key);
+    if(!qs.length) return;
+    const col=CAT_COLOR[cat.key];
+    const note='';
+    html+=`<div class="cat-block" id="cat-block-${cat.key}">
+      <div class="cat-title-row" style="border-bottom-color:${col}">
+        <div class="cat-dot-lg" style="background:${col}"></div>
+        <h3 style="color:${col}">${cat.label}</h3>
+        <span class="cat-pill">${qs.length} question${qs.length>1?'s':''}</span>${note}
+      </div>`;
+    qs.forEach(q=>{
+      html+=`<div class="q-card-ov" style="border-left-color:${col}">
+        <div class="qc-top"><span class="qc-num">Q${q.id}</span></div>
+        <div class="qc-text">${q.q}</div>
+        <div class="ans-list">`;
+      q.a.forEach((ans,i)=>{
+        const ok=i===q.c;
+        html+=`<div class="ans-row ${ok?'ok':'nok'}"><span class="ans-ind">${ok?'✅':'✗'}</span><span><strong>${LABELS[i]})</strong> ${ans}</span></div>`;
+      });
+      html+=`</div></div>`;
+    });
+    html+=`</div>`;
+  });
+  body.innerHTML=html;
+}
+
+function filterCat(key,btn) {
+  document.querySelectorAll('.cfb-btn').forEach(b=>{b.classList.remove('active');b.style.background='';b.style.borderColor='';});
+  btn.classList.add('active');
+  if(key==='all'){btn.style.background='#1B1B1F';btn.style.borderColor='#1B1B1F';}
+  else{btn.style.background=btn.dataset.col;btn.style.borderColor=btn.dataset.col;}
+  document.querySelectorAll('.cat-block').forEach(block=>{block.style.display=(key==='all'||block.id==='cat-block-'+key)?'':'none';});
+}
+
+buildOverview();
+</script>
+</body>
+</html>
