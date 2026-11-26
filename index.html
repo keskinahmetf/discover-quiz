@@ -904,6 +904,26 @@ document.addEventListener('keydown',e=>{
   }
 });
 
+/* ═══════════════════════════════════
+   IDLE RESET — 1 min without a touch → back to start page
+═══════════════════════════════════ */
+const IDLE_MS = 60000;
+let idleTimer = null;
+function goHomeIdle(){
+  const onStart = document.getElementById('view-quiz').classList.contains('active')
+               && document.getElementById('start-screen').style.display !== 'none';
+  if (onStart) return;
+  closeModal('dup-modal'); closeModal('pw-modal');
+  document.getElementById('toast').classList.remove('show');
+  document.getElementById('backdrop').classList.remove('show');
+  answered = true;            // ignore a pending answer animation
+  resetQuiz();                // stops the quiz timer and shows the start page
+}
+function resetIdle(){ clearTimeout(idleTimer); idleTimer = setTimeout(goHomeIdle, IDLE_MS); }
+['pointerdown','touchstart','keydown','wheel'].forEach(ev =>
+  document.addEventListener(ev, resetIdle, { passive:true, capture:true }));
+resetIdle();
+
 /* ═══ INIT ═══ */
 const nameInp=document.getElementById('name-input'), pwInp=document.getElementById('pw-input');
 buildKeyboard(document.getElementById('name-kb'), nameInp, true);
