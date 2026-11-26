@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Test your Discover SAP knowledge — 13 questions across 5 categories.">
+<meta name="description" content="Test your Discover SAP knowledge — 12 questions across 5 categories.">
 <title>Discover SAP Quiz</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230070F2'/%3E%3Ctext x='12' y='17.5' font-family='Arial' font-weight='900' font-size='15' text-anchor='middle' fill='white'%3E%3F%3C/text%3E%3C/svg%3E">
 <style>
@@ -461,7 +461,7 @@ html, body {
   </div>
   <div class="bar-spacer"></div>
   <div class="bar-game-stats" id="game-stats">
-    <span class="stat-pill pill-progress" id="prog-pill">1 / 13</span>
+    <span class="stat-pill pill-progress" id="prog-pill">1 / 12</span>
     <span class="stat-pill pill-timer"    id="timer-pill"><i data-ic="timer"></i>0:00</span>
     <span class="stat-pill pill-score"    id="score-pill">Score: 0</span>
   </div>
@@ -476,11 +476,11 @@ html, body {
     <div id="start-screen" class="quiz-screen" style="display:flex">
       <div class="s-left">
         <h2>Ready to Play?</h2>
-        <p>Test your Discover SAP knowledge — 13 questions across 5 categories.</p>
+        <p>Test your Discover SAP knowledge — 12 questions across 5 categories.</p>
       </div>
       <div class="s-right">
         <div class="s-right-label">5 Categories</div>
-        <div class="cat-row"><div class="cat-row-dot" style="background:#fff"></div>Discovery Showroom<span class="cat-row-count">4</span></div>
+        <div class="cat-row"><div class="cat-row-dot" style="background:#fff"></div>SAP Discovery Showroom<span class="cat-row-count">3</span></div>
         <div class="cat-row"><div class="cat-row-dot" style="background:#fff"></div>Inside SAP YouTube Series<span class="cat-row-count">3</span></div>
         <div class="cat-row"><div class="cat-row-dot" style="background:#fff"></div>SAP runs SAP<span class="cat-row-count">2</span></div>
         <div class="cat-row"><div class="cat-row-dot" style="background:#fff"></div>SAP runs SAP Community<span class="cat-row-count">3</span></div>
@@ -509,7 +509,7 @@ html, body {
         <div class="q-text-main" id="q-text"></div>
         <div class="q-progress-area">
           <div class="q-prog-row">
-            <span class="q-prog-label" id="prog-label">1/13</span>
+            <span class="q-prog-label" id="prog-label">1/12</span>
             <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
           </div>
         </div>
@@ -523,7 +523,7 @@ html, body {
         <div class="end-player">Well done, <strong id="end-name">Player</strong>!</div>
         <div class="end-score-wrap">
           <div class="end-number" id="end-num">0</div>
-          <div class="end-of-lbl" id="end-of-lbl">/13</div>
+          <div class="end-of-lbl" id="end-of-lbl">/12</div>
         </div>
         <div class="end-time-disp" id="end-time"><i data-ic="timer"></i> 0:00</div>
       </div>
@@ -618,10 +618,9 @@ document.querySelectorAll('[data-ic]').forEach(el=>el.outerHTML=icon(el.dataset.
    QUESTION DATA
 ═══════════════════════════════════ */
 const QS = [
-  { id:1,  cat:"Discovery Showroom",        catKey:"showroom",  q:"What does the Discovery Showroom describe itself as?", a:["A sales demo center for SAP customers","A go-to experience to explore how SAP runs SAP","A certification lab for SAP consultants","A product testing environment for developers"], c:1 },
-  { id:2,  cat:"Discovery Showroom",        catKey:"showroom",  q:"What is the primary audience of the Discovery Showroom?", a:["Internal colleagues","External SAP customers and partners","University students and graduates","All of the above"], c:3 },
-  { id:3,  cat:"Discovery Showroom",        catKey:"showroom",  q:"The Discovery Showroom is best described as what kind of experience?", a:["A purely digital self-service platform","A physical, digital, and virtual multimedia experience","A mobile-first app-based learning journey","An external customer demo environment"], c:1 },
-  { id:5,  cat:"Discovery Showroom",        catKey:"showroom",  q:"What is the name of the program that trains CPIT colleagues to become tour guides for the Discovery Showroom?", a:["SAP Storytelling Academy","CPIT Ambassador Program","Inside SAP Guide Program","League of Storytellers"], c:3 },
+  { id:1,  cat:"SAP Discovery Showroom",        catKey:"showroom",  q:"What does the SAP Discovery Showroom describe itself as?", a:["A sales demo center for SAP customers","A go-to experience to explore how SAP runs SAP","A certification lab for SAP consultants","A product testing environment for developers"], c:1 },
+  { id:2,  cat:"SAP Discovery Showroom",        catKey:"showroom",  q:"What is the primary audience of the SAP Discovery Showroom?", a:["Internal colleagues","External SAP customers and partners","University students and graduates","All of the above"], c:3 },
+  { id:3,  cat:"SAP Discovery Showroom",        catKey:"showroom",  q:"The SAP Discovery Showroom is best described as what kind of experience?", a:["A purely digital self-service platform","A physical, digital, and virtual multimedia experience","A mobile-first app-based learning journey","An external customer demo environment"], c:1 },
   { id:6,  cat:"General / Joule",           catKey:"general",   q:"In which year was Joule first publicly announced?", a:["2023","2021","2022","2024"], c:0 },
 
   { id:8,  cat:"Inside SAP YouTube Series", catKey:"inside",    q:"How many episodes does the Inside SAP 2026 season have?", a:["5","7","10","12"], c:2 },
