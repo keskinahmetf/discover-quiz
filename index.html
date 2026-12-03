@@ -462,8 +462,8 @@ function showQ(){
   });
 }
 
-// wrong pop-up: 1 s for short answers, up to 2 s for long ones (~12 ms per character)
-function wrongDelay(text){ return Math.min(2000, Math.max(1000, 1000 + text.length*12)); }
+// wrong pop-up: 1 s for short answers, up to 2.5 s for long ones (~18 ms per character)
+function wrongDelay(text){ return Math.min(2500, Math.max(1000, 1000 + text.length*18)); }
 
 function hideToast(){
   document.getElementById('toast').classList.remove('show');
@@ -496,7 +496,7 @@ function pick(i){
     nextTimer=null; hideToast();
     cur++;
     if(cur>=QS.length) endQuiz(); else showQ();
-  }, correct ? 500 : wrongDelay(q.a[q.c]));
+  }, correct ? 700 : wrongDelay(q.a[q.c]));
 }
 
 function endQuiz(){
